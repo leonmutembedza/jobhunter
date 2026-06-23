@@ -1,0 +1,11 @@
+.git
+.agents
+.env
+venv
+__pycache__
+*.pyc
+frontend/jobhunter/node_modules
+frontend/jobhunter/dist
+frontend/jobhunter/.vite
+frontend/jobhunter/.DS_Store
+frontend/jobhunter/npm-debug.log
