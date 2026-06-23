@@ -149,6 +149,41 @@ a {
   gap: 16px;
 }
 
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.pagination__button {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.pagination__button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+}
+
+.pagination__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination__status {
+  color: #5b687a;
+  font-weight: 600;
+}
+
 .job-card {
   border: 1px solid rgba(148, 163, 184, 0.24);
   border-radius: 24px;
@@ -296,5 +331,9 @@ a {
   .results__header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .pagination {
+    justify-content: space-between;
   }
 }

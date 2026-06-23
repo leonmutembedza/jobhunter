@@ -1,5 +1,13 @@
 import { useMemo, useState } from "react";
-import { Building2, ChevronDown, ChevronUp, ExternalLink, ImageIcon, MapPin, Search } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  ImageIcon,
+  MapPin,
+  Search,
+} from "lucide-react";
 
 function formatSalary(job) {
   const salary =
@@ -126,10 +134,46 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(null);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const resultsPerPage = 10;
+  const [totalResults, setTotalResults] = useState(0);
 
-  const selectedCount = useMemo(() => results.length, [results]);
+  const selectedCount = useMemo(() => totalResults || results.length, [results.length, totalResults]);
+  const totalPages = Math.max(1, Math.ceil((totalResults || 0) / resultsPerPage));
 
   async function searchJobs() {
+    setLoading(true);
+    setError("");
+    setActiveIndex(null);
+    setCurrentPage(1);
+
+    try {
+      const res = await fetch("http://localhost:8000/search", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          Job: job,
+          Location: location,
+          Page: 1,
+          ResultsPerPage: resultsPerPage,
+        }),
+      });
+
+      const data = await res.json();
+      setResults(Array.isArray(data["Job results"]) ? data["Job results"] : []);
+      setTotalResults(Number(data["Total results"]) || 0);
+    } catch (err) {
+      setError("We couldn't load jobs right now. Please try again.");
+      setResults([]);
+      setTotalResults(0);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadPage(page) {
     setLoading(true);
     setError("");
     setActiveIndex(null);
@@ -143,14 +187,17 @@ export default function App() {
         body: JSON.stringify({
           Job: job,
           Location: location,
+          Page: page,
+          ResultsPerPage: resultsPerPage,
         }),
       });
 
       const data = await res.json();
       setResults(Array.isArray(data["Job results"]) ? data["Job results"] : []);
+      setTotalResults(Number(data["Total results"]) || totalResults);
+      setCurrentPage(Number(data["Page"]) || page);
     } catch (err) {
-      setError("We couldn’t load jobs right now. Please try again.");
-      setResults([]);
+      setError("We couldn't load jobs right now. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -194,16 +241,44 @@ export default function App() {
           {error && <p className="results__error">{error}</p>}
         </div>
 
-      <div className="results__list">
-          {results.map((jobItem, index) => (
-            <JobCard
-              key={jobItem.id ?? jobItem.source_link ?? index}
-              job={jobItem}
-              isOpen={activeIndex === index}
-              onToggle={() => setActiveIndex(activeIndex === index ? null : index)}
-            />
-          ))}
+        <div className="results__list">
+          {results.map((jobItem, index) => {
+            return (
+              <JobCard
+                key={jobItem.id ?? jobItem.source_link ?? index}
+                job={jobItem}
+                isOpen={activeIndex === index}
+                onToggle={() => setActiveIndex(activeIndex === index ? null : index)}
+              />
+            );
+          })}
         </div>
+
+        {selectedCount > resultsPerPage && (
+          <div className="pagination">
+            <button
+              type="button"
+              className="pagination__button"
+              onClick={() => loadPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
+
+            <span className="pagination__status">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              type="button"
+              className="pagination__button"
+              onClick={() => loadPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
+        )}
       </main>
     </div>
   );
